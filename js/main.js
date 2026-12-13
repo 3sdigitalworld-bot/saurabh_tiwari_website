@@ -6,12 +6,107 @@
 document.addEventListener('DOMContentLoaded', () => {
   ensureFloatingActions();
   ensureConsultationModal();
+  initHeroSlider();
   initBCIDisclaimer();
   initMobileNavigation();
   initConsultationModal();
   initContactForms();
   initActiveNav();
 });
+
+/**
+ * 0a. Hero Image Slider (Auto-advance, Arrows, Dots, Touch Swipe)
+ */
+function initHeroSlider() {
+  const slidesContainer = document.getElementById('heroSlides');
+  if (!slidesContainer) return;
+
+  const slides = Array.from(slidesContainer.querySelectorAll('.hero-slide'));
+  const dots = Array.from(document.querySelectorAll('.hero-dot-btn'));
+  const prevBtn = document.getElementById('heroPrevBtn');
+  const nextBtn = document.getElementById('heroNextBtn');
+  const sliderSection = document.querySelector('.hero-slider-section');
+
+  if (slides.length <= 1) return;
+
+  let currentIndex = 0;
+  let autoPlayTimer = null;
+  const INTERVAL_MS = 6500;
+
+  function goToSlide(index) {
+    const targetIndex = (index + slides.length) % slides.length;
+    if (targetIndex === currentIndex) return;
+
+    slides[currentIndex].classList.remove('active');
+    if (dots[currentIndex]) {
+      dots[currentIndex].classList.remove('active');
+      dots[currentIndex].setAttribute('aria-selected', 'false');
+    }
+
+    currentIndex = targetIndex;
+    slides[currentIndex].classList.add('active');
+    if (dots[currentIndex]) {
+      dots[currentIndex].classList.add('active');
+      dots[currentIndex].setAttribute('aria-selected', 'true');
+    }
+  }
+
+  function startAutoPlay() {
+    stopAutoPlay();
+    autoPlayTimer = setInterval(() => {
+      goToSlide(currentIndex + 1);
+    }, INTERVAL_MS);
+  }
+
+  function stopAutoPlay() {
+    if (autoPlayTimer) {
+      clearInterval(autoPlayTimer);
+      autoPlayTimer = null;
+    }
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      goToSlide(currentIndex - 1);
+      startAutoPlay();
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      goToSlide(currentIndex + 1);
+      startAutoPlay();
+    });
+  }
+
+  dots.forEach((dot, idx) => {
+    dot.addEventListener('click', () => {
+      goToSlide(idx);
+      startAutoPlay();
+    });
+  });
+
+  if (sliderSection) {
+    sliderSection.addEventListener('mouseenter', stopAutoPlay);
+    sliderSection.addEventListener('mouseleave', startAutoPlay);
+
+    // Touch swipe support for mobile devices
+    let touchStartX = 0;
+    sliderSection.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    sliderSection.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 45) {
+        goToSlide(diff < 0 ? currentIndex + 1 : currentIndex - 1);
+        startAutoPlay();
+      }
+    }, { passive: true });
+  }
+
+  startAutoPlay();
+}
 
 /**
  * 0. Ensure Floating Quick Actions (WhatsApp & Click-to-Call) on all pages
