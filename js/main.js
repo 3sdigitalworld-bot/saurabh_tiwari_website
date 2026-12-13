@@ -22,7 +22,7 @@ function ensureFloatingActions() {
   const floatDiv = document.createElement('div');
   floatDiv.className = 'floating-actions';
   floatDiv.innerHTML = `
-    <a href="https://wa.me/919532435231?text=Hello%20Advocate%20Saurabh%20Tiwari,%20I%20would%20like%20to%20consult%20regarding%20a%20legal%20matter." target="_blank" class="floating-btn float-whatsapp" aria-label="Chat on WhatsApp">
+    <a href="https://wa.me/919532435231?text=Hello%20Tiwari%20%26%20Tiwari%20Law%20Chambers,%20I%20would%20like%20to%20consult%20regarding%20a%20legal%20matter." target="_blank" rel="noopener noreferrer" class="floating-btn float-whatsapp" aria-label="Chat on WhatsApp">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.634.058-1.577-.33-.807-.333-1.464-.81-2.091-1.434-.637-.633-1.119-1.303-1.455-2.115-.395-.951-.376-1.275-.328-1.587.053-.332.417-1.017.821-1.161.144-.05.309-.074.453-.074.124 0 .248.006.353.018.118.014.275-.044.431.332.164.394.557 1.359.605 1.459.049.099.082.217.017.348-.066.13-.099.213-.198.329-.098.117-.208.261-.297.35-.1.101-.205.21-.088.411.117.201.52 1.05 1.116 1.644.767.765 1.417 1.002 1.618 1.102.201.099.319.088.437-.048.117-.136.504-.585.638-.785.134-.2.27-.168.455-.099.186.069 1.175.554 1.378.656.203.102.339.151.389.237.049.086.049.502-.095.907z"/>
       </svg>
@@ -64,15 +64,15 @@ function ensureConsultationModal() {
         <form id="consultationForm">
           <div class="form-group">
             <label class="form-label" style="color: #fff;">Full Name *</label>
-            <input type="text" class="form-control" placeholder="Your full name" required>
+            <input type="text" name="name" class="form-control" placeholder="Your full name" required>
           </div>
           <div class="form-group">
             <label class="form-label" style="color: #fff;">Mobile Number *</label>
-            <input type="tel" class="form-control" placeholder="+91 95324 35231" required>
+            <input type="tel" name="phone" class="form-control" placeholder="+91 95324 35231" required>
           </div>
           <div class="form-group">
             <label class="form-label" style="color: #fff;">Preferred Counsel</label>
-            <select class="form-control">
+            <select name="counsel" class="form-control">
               <option value="sahab">Advocate Sahab Tiwari (40+ Years Practice)</option>
               <option value="saurabh">Advocate Saurabh Tiwari (Ex-VP HCBA)</option>
               <option value="any">Either Counsel (As available)</option>
@@ -80,21 +80,23 @@ function ensureConsultationModal() {
           </div>
           <div class="form-group">
             <label class="form-label" style="color: #fff;">Legal Category *</label>
-            <select class="form-control" required>
+            <select name="category" class="form-control" required>
               <option value="" disabled selected>Select category</option>
               <option value="criminal">Criminal Law (Bail / Quashing / Trial)</option>
               <option value="civil">Civil & Property Dispute</option>
               <option value="banking">Banking & SARFAESI Matter</option>
               <option value="service">Service & Employment Matter (Art. 226)</option>
+              <option value="constitutional">Constitutional Writ Petition</option>
+              <option value="drafting">Legal Drafting / Formal Opinion</option>
               <option value="other">Other High Court Matter</option>
             </select>
           </div>
           <div class="form-group">
             <label class="form-label" style="color: #fff;">Summary of Query *</label>
-            <textarea class="form-control" placeholder="Briefly outline your case or query..." required></textarea>
+            <textarea name="summary" class="form-control" placeholder="Briefly outline your case or query..." required></textarea>
           </div>
           <button type="submit" class="btn btn-gold" style="width: 100%; margin-top: 1rem;">
-            Confirm Consultation Request
+            Send Request via WhatsApp
           </button>
         </form>
       </div>
@@ -207,20 +209,65 @@ function initConsultationModal() {
 }
 
 /**
- * 4. Contact & Consultation Form Handling
+ * 4. Contact & Consultation Form Handling -> Direct WhatsApp Dispatch
  */
+const CHAMBERS_WHATSAPP_NUMBER = '919532435231';
+
+function buildWhatsAppConsultationUrl(form, title) {
+  const lines = [
+    `*${title}*`,
+    '_Tiwari & Tiwari Law Chambers • Allahabad High Court_',
+    ''
+  ];
+
+  const groups = form.querySelectorAll('.form-group');
+  groups.forEach(group => {
+    const labelEl = group.querySelector('.form-label');
+    const fieldEl = group.querySelector('input, select, textarea');
+    if (!fieldEl) return;
+
+    const label = labelEl ? labelEl.textContent.replace(/\*/g, '').trim() : 'Detail';
+    let value = '';
+
+    if (fieldEl.tagName === 'SELECT') {
+      const selectedOption = fieldEl.options[fieldEl.selectedIndex];
+      value = selectedOption && !selectedOption.disabled ? selectedOption.textContent.trim() : '';
+    } else {
+      value = fieldEl.value.trim();
+    }
+
+    if (value) {
+      lines.push(`*${label}:* ${value}`);
+    }
+  });
+
+  return `https://wa.me/${CHAMBERS_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
 function initContactForms() {
   document.addEventListener('submit', (e) => {
-    if (e.target && e.target.id === 'consultationForm') {
+    const form = e.target;
+    if (!form) return;
+
+    if (form.id === 'consultationForm' || form.id === 'mainContactForm') {
       e.preventDefault();
-      const modal = document.getElementById('consultationModal');
-      if (modal) modal.classList.remove('active');
-      e.target.reset();
-      showToast('Consultation request received. Tiwari & Tiwari Chambers will contact you shortly.');
-    } else if (e.target && e.target.id === 'mainContactForm') {
-      e.preventDefault();
-      e.target.reset();
-      showToast('Thank you. Your inquiry has been delivered to Tiwari & Tiwari Chambers.');
+
+      const isModal = form.id === 'consultationForm';
+      const title = isModal ? 'New Consultation Request' : 'New Chamber Inquiry';
+      const waUrl = buildWhatsAppConsultationUrl(form, title);
+
+      if (isModal) {
+        const modal = document.getElementById('consultationModal');
+        if (modal) modal.classList.remove('active');
+      }
+
+      const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (!popup) {
+        window.location.href = waUrl;
+      }
+
+      form.reset();
+      showToast('Opening WhatsApp to send your consultation details to Tiwari & Tiwari Chambers.');
     }
   });
 }
