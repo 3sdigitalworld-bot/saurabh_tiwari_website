@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://saurabhtiwariwebsite.vercel.app/sitemap.xml

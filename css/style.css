@@ -208,13 +208,15 @@ h1, h2, h3, h4, h5, h6 {
   flex-shrink: 0;
 }
 
-.brand-text h1 {
+.brand-text h1,
+.brand-text .brand-name {
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
   color: #ffffff;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  line-height: 1.25;
 }
 
 .brand-text p {
@@ -944,6 +946,7 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 8px 24px rgba(197, 160, 89, 0.3);
 }
 
+.advocate-header-meta h2,
 .advocate-header-meta h3 {
   font-size: 1.6rem;
   color: #ffffff;
@@ -1302,6 +1305,16 @@ h1, h2, h3, h4, h5, h6 {
   gap: 0.75rem;
 }
 
+.practice-card h3 a {
+  color: inherit;
+  transition: var(--transition);
+}
+
+.practice-card h3 a:hover {
+  color: var(--gold-dark);
+}
+
+.insight-body h2,
 .insight-body h4 {
   font-size: 1.25rem;
   margin-bottom: 0.75rem;
@@ -1357,6 +1370,7 @@ h1, h2, h3, h4, h5, h6 {
   justify-content: space-between;
 }
 
+.contact-info-panel h2,
 .contact-info-panel h3 {
   color: #ffffff;
   font-size: 2rem;
@@ -1411,6 +1425,7 @@ h1, h2, h3, h4, h5, h6 {
   padding: 3.5rem 3rem;
 }
 
+.contact-form-panel h2,
 .contact-form-panel h3 {
   font-size: 1.85rem;
   margin-bottom: 0.5rem;
